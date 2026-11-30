@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==========================================================
-# 🚀 IDM-TERMUX — NOOB-PROOF INSTALLER (v6 English)
+# 🚀 IDM-TERMUX — FINAL NOOB-PROOF INSTALLER (v7)
 # ==========================================================
 
 # Force non-interactive mode
@@ -57,12 +57,22 @@ DL_DIR="/sdcard/Download/Unlimited"
 mkdir -p "$DL_DIR"
 
 # ==========================================
-# STEP 3: INSTALL PACKAGES
+# STEP 3: INSTALL PACKAGES (FIXED)
 # ==========================================
 echo -e "\n${Y}[3/5] 📦 Installing required tools...${N}"
+
+echo -e "${W}Fixing Termux packages (if any)...${N}"
+dpkg --configure -a > /dev/null 2>&1
+apt --fix-broken install -y > /dev/null 2>&1
+
+echo -e "${W}Updating package lists...${N}"
+apt update -y > /dev/null 2>&1
+
 echo -e "${W}Installing Python, FFmpeg, Aria2, Git...${N}"
-apt install -y python ffmpeg aria2 git > /dev/null 2>&1 || {
-    echo -e "${R}❌ Package installation failed. Check internet.${N}"; exit 1;
+apt install -y python ffmpeg aria2 git || {
+    echo -e "${R}❌ Package installation failed.${N}"
+    echo -e "${Y}Tip: Run 'termux-change-repo' and select a different mirror.${N}"
+    exit 1;
 }
 
 echo -e "${W}Installing yt-dlp and gallery-dl...${N}"
