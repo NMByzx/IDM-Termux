@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==========================================================
-# 🚀 IDM-TERMUX — FINAL NOOB-PROOF INSTALLER (v8)
+# 🚀 IDM-TERMUX — ULTIMATE NOOB-PROOF INSTALLER (v10)
 # ==========================================================
 
 # Force non-interactive mode
@@ -17,30 +17,23 @@ fi
 
 clear
 echo -e "${C}╔════════════════════════════════════════════════╗${N}"
-echo -e "${C}║ ${G}🚀 IDM-TERMUX - NOOB PROOF SETUP${C}               ║${N}"
+echo -e "${C}║ ${G}🚀 IDM-TERMUX - ULTIMATE SETUP${C}                  ║${N}"
 echo -e "${C}║ ${W}👨‍💻 Author: Ahmed${C}                                ║${N}"
 echo -e "${C}║ ${M}📢 Telegram: @nothingmodyowner${C}                   ║${N}"
 echo -e "${C}╚════════════════════════════════════════════════╝${N}"
 
 # ==========================================
-# STEP 1: UPDATE SYSTEM (NEW)
+# STEP 1: SYSTEM UPDATE & REPAIR
 # ==========================================
 echo -e "\n${Y}[1/6] 🔄 Updating Termux system (Please wait)...${N}"
-apt update -y && apt upgrade -y
+dpkg --configure -a > /dev/null 2>&1
+apt --fix-broken install -y > /dev/null 2>&1
+apt update -y && apt upgrade -y > /dev/null 2>&1
 
 # ==========================================
-# STEP 2: AUTO-REPAIR TERMUX
+# STEP 2: STORAGE PERMISSION
 # ==========================================
-echo -e "\n${Y}[2/6] 🔧 Termux System Check & Repair...${N}"
-if ! curl -s https://google.com > /dev/null 2>&1; then
-    echo -e "${Y}⚠️  System error detected. Auto-fixing curl...${N}"
-    apt install curl -y --reinstall
-fi
-
-# ==========================================
-# STEP 3: STORAGE PERMISSION
-# ==========================================
-echo -e "\n${Y}[3/6] 📁 Storage Permission Check...${N}"
+echo -e "\n${Y}[2/6] 📁 Storage Permission Check...${N}"
 if [ ! -d "/sdcard" ] || [ ! -w "/sdcard" ]; then
     echo -e "${W}👉 A popup will appear. Please tap ${G}ALLOW${W}.${N}"
     termux-setup-storage
@@ -62,19 +55,12 @@ DL_DIR="/sdcard/Download/Unlimited"
 mkdir -p "$DL_DIR"
 
 # ==========================================
-# STEP 4: INSTALL PACKAGES
+# STEP 3: INSTALL CORE PACKAGES
 # ==========================================
-echo -e "\n${Y}[4/6] 📦 Installing required tools...${N}"
-
-echo -e "${W}Fixing Termux package locks...${N}"
-dpkg --configure -a > /dev/null 2>&1
-apt --fix-broken install -y > /dev/null 2>&1
-
-echo -e "${W}Installing Python, FFmpeg, Aria2, Git...${N}"
-apt install -y python ffmpeg aria2 git || {
-    echo -e "${R}❌ Package installation failed.${N}"
-    echo -e "${Y}Tip: Run 'termux-change-repo' and select a different mirror.${N}"
-    exit 1;
+echo -e "\n${Y}[3/6] 📦 Installing required tools...${N}"
+echo -e "${W}Installing Python, FFmpeg, Aria2, Curl...${N}"
+apt install -y python ffmpeg aria2 git curl || {
+    echo -e "${R}❌ Package installation failed.${N}"; exit 1;
 }
 
 echo -e "${W}Installing yt-dlp and gallery-dl...${N}"
@@ -89,16 +75,18 @@ for t in yt-dlp gallery-dl aria2c ffmpeg; do
 done
 
 # ==========================================
-# STEP 5: CONFIG & SHORTCUTS SETUP
+# STEP 4: CONFIG & SHORTCUTS (BEST LOGIC)
 # ==========================================
-echo -e "\n${Y}[5/6] ⚙️ Setting up shortcuts & configs...${N}"
+echo -e "\n${Y}[4/6] ⚙️ Setting up shortcuts & configs...${N}"
 
 CONF="$HOME/.unlimitedrc"
 cat > "$CONF" <<EOF
 export DL_DIR="$DL_DIR"
-export ARIA_OPTS="-x16 -s16 -k1M --file-allocation=none --continue=true --max-tries=5 --retry-wait=2 --content-disposition --auto-file-renaming --disk-cache=32M --summary-interval=1 --seed-time=0"
-export YT_OPTS="--no-mtime --no-playlist --retries 10 --fragment-retries 10 --socket-timeout 15"
-export YT_DL="--downloader aria2c --downloader-args aria2c:-x16 -s16 -k1M --file-allocation=none --disk-cache=32M"
+# Bash Arrays for Perfect Argument Handling
+ARIA_OPTS=(-x16 -s16 -k1M --file-allocation=none --continue=true --max-tries=5 --retry-wait=2 --content-disposition --auto-file-renaming --disk-cache=32M --summary-interval=1 --seed-time=0)
+YT_OPTS=(--no-mtime --no-playlist --retries 10 --fragment-retries 10 --socket-timeout 15 --restrict-filenames)
+YT_DL=(--downloader aria2c --downloader-args "aria2c:-x16 -s16 -k1M --file-allocation=none --disk-cache=32M")
+export ARIA_OPTS YT_OPTS YT_DL
 EOF
 
 FUNCS="$HOME/.unlimited.functions"
@@ -108,10 +96,10 @@ gdl() {
     [ -z "$1" ] && { echo "📌 Usage: gdl \"<url>\""; return 1; }
     mkdir -p "$DL_DIR/Pinterest"
     echo "📌 Downloading Pinterest images..."
-    gallery-dl -d "$DL_DIR/Pinterest" --download-archive "$HOME/.gdl_archive.sqlite3" "$@"
+    gallery-dl -d "$DL_DIR/Pinterest" --download-archive "$HOME/.gdl_archive.sqlite3" -- "$@"
 }
 
-# 🌐 idm "url" -> Universal Auto
+# 🌐 idm "url" -> Universal Smart Auto-Detect
 idm() {
     [ -z "$1" ] && { echo "🌐 Usage: idm \"<url>\""; return 1; }
     local url="$1"
@@ -119,44 +107,58 @@ idm() {
         magnet:*|*.torrent)
             mkdir -p "$DL_DIR/Torrent"
             echo "🧲 Downloading Torrent..."
-            aria2c $ARIA_OPTS -d "$DL_DIR/Torrent" -- "$url" ;;
+            aria2c "${ARIA_OPTS[@]}" -d "$DL_DIR/Torrent" -- "$url" ;;
         *pinterest.*|*pin.it*|*pin.in*)
             gdl "$url" ;;
         *youtube.com*|*youtu.be*|*instagram.com*|*facebook.com*|*fb.watch*|*twitter.com*|*x.com*|*tiktok.com*|*reddit.com*|*vimeo.com*)
             vid "$url" ;;
         *)
             mkdir -p "$DL_DIR/Misc"
-            echo "🌐 Universal Downloading..."
-            if yt-dlp $YT_OPTS $YT_DL -o "$DL_DIR/Misc/%(title).100s [%(id)s].%(ext)s" -- "$url" 2>/dev/null; then
+            echo "🌐 Universal Link Detected. Trying yt-dlp..."
+            if yt-dlp "${YT_OPTS[@]}" "${YT_DL[@]}" -o "$DL_DIR/Misc/%(title).100s [%(id)s].%(ext)s" -- "$url"; then
                 return 0
             fi
-            echo "🌐 Trying Direct Download..."
-            aria2c $ARIA_OPTS -d "$DL_DIR/Misc" -- "$url" ;;
+            echo "🌐 yt-dlp failed. Trying Direct Download via aria2c..."
+            aria2c "${ARIA_OPTS[@]}" -d "$DL_DIR/Misc" -- "$url" ;;
     esac
 }
 
-# 🎬 vid "url" -> Video
+# 🎬 vid "url" -> Video (Max Quality)
 vid() {
     [ -z "$1" ] && { echo "🎬 Usage: vid \"<url>\""; return 1; }
     mkdir -p "$DL_DIR/Video"
-    echo "🎬 Downloading Video (Max Quality)..."
-    yt-dlp $YT_OPTS $YT_DL -f "bv*+ba/b" --merge-output-format mp4 -o "$DL_DIR/Video/%(title).100s [%(id)s].%(ext)s" -- "$1"
+    echo "🎬 Downloading Video (Max Quality via aria2c)..."
+    yt-dlp "${YT_OPTS[@]}" "${YT_DL[@]}" -f "bv*+ba/b" --merge-output-format mp4 -o "$DL_DIR/Video/%(title).100s [%(id)s].%(ext)s" -- "$1"
 }
 
-# 🎵 mp3 "url" -> Audio
+# 🎵 mp3 "url" -> Audio (High Quality)
 mp3() {
     [ -z "$1" ] && { echo "🎵 Usage: mp3 \"<url>\""; return 1; }
     mkdir -p "$DL_DIR/Audio"
     echo "🎵 Downloading Audio (MP3)..."
-    yt-dlp $YT_OPTS $YT_DL -x --audio-format mp3 --audio-quality 0 -o "$DL_DIR/Audio/%(title).100s [%(id)s].%(ext)s" -- "$1"
+    yt-dlp "${YT_OPTS[@]}" "${YT_DL[@]}" -x --audio-format mp3 --audio-quality 0 -o "$DL_DIR/Audio/%(title).100s [%(id)s].%(ext)s" -- "$1"
 }
 
-tdl() { [ -z "$1" ] && return 1; mkdir -p "$DL_DIR/Torrent"; aria2c $ARIA_OPTS -d "$DL_DIR/Torrent" -- "$1"; }
-ddl() { [ -z "$1" ] && return 1; mkdir -p "$DL_DIR/Misc"; aria2c $ARIA_OPTS -d "$DL_DIR/Misc" -- "$1"; }
+# 🧲 tdl "url" -> Torrent only
+tdl() { [ -z "$1" ] && return 1; mkdir -p "$DL_DIR/Torrent"; aria2c "${ARIA_OPTS[@]}" -d "$DL_DIR/Torrent" -- "$1"; }
+
+# 🔗 ddl "url" -> Direct HTTP File
+ddl() { [ -z "$1" ] && return 1; mkdir -p "$DL_DIR/Misc"; aria2c "${ARIA_OPTS[@]}" -d "$DL_DIR/Misc" -- "$1"; }
+
+# 🚀 udl -> Alias for idm
 udl() { idm "$1"; }
+
+# 📂 udopen -> Open latest files
 udopen() { cd "$DL_DIR" && ls -lt | head -30; }
+
+# 🆙 udupgrade -> Update downloaders
 udupgrade() { python -m pip install --upgrade -q yt-dlp gallery-dl && echo "✅ Updated successfully."; }
 EOF
+
+# ==========================================
+# STEP 5: BASHRC & SHARE FEATURE
+# ==========================================
+echo -e "\n${Y}[5/6] 🔗 Configuring .bashrc & Share feature...${N}"
 
 BASHRC="$HOME/.bashrc"
 cp "$BASHRC" "$BASHRC.bak.$(date +%s)" 2>/dev/null
@@ -196,6 +198,7 @@ echo -e "  ${Y}mp3 \"url\"${N}  → Audio MP3"
 echo -e "  ${Y}tdl \"url\"${N}  → Torrent / Magnet"
 echo -e "  ${Y}ddl \"url\"${N}  → Direct File"
 echo -e "  ${Y}udopen${N}     → Open Downloads folder"
+echo -e "  ${Y}udupgrade${N}  → Update tools"
 echo -e "${C}────────────────────────────────────────────────${N}"
 echo -e "${M}📲 Share Feature:${N} Share a link from any app to Termux for auto-download!"
 echo -e "${C}════════════════════════════════════════════════${N}"
