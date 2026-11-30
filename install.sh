@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==========================================================
-# 🚀 IDM-TERMUX — FINAL NOOB-PROOF INSTALLER (v7)
+# 🚀 IDM-TERMUX — FINAL NOOB-PROOF INSTALLER (v8)
 # ==========================================================
 
 # Force non-interactive mode
@@ -23,19 +23,24 @@ echo -e "${C}║ ${M}📢 Telegram: @nothingmodyowner${C}                   ║$
 echo -e "${C}╚════════════════════════════════════════════════╝${N}"
 
 # ==========================================
-# STEP 1: AUTO-REPAIR TERMUX
+# STEP 1: UPDATE SYSTEM (NEW)
 # ==========================================
-echo -e "\n${Y}[1/5] 🔧 Termux System Check & Repair...${N}"
+echo -e "\n${Y}[1/6] 🔄 Updating Termux system (Please wait)...${N}"
+apt update -y && apt upgrade -y
+
+# ==========================================
+# STEP 2: AUTO-REPAIR TERMUX
+# ==========================================
+echo -e "\n${Y}[2/6] 🔧 Termux System Check & Repair...${N}"
 if ! curl -s https://google.com > /dev/null 2>&1; then
-    echo -e "${Y}⚠️  System outdated/error detected. Auto-fixing...${N}"
-    apt update -y && apt full-upgrade -y
+    echo -e "${Y}⚠️  System error detected. Auto-fixing curl...${N}"
     apt install curl -y --reinstall
 fi
 
 # ==========================================
-# STEP 2: STORAGE PERMISSION
+# STEP 3: STORAGE PERMISSION
 # ==========================================
-echo -e "\n${Y}[2/5] 📁 Storage Permission Check...${N}"
+echo -e "\n${Y}[3/6] 📁 Storage Permission Check...${N}"
 if [ ! -d "/sdcard" ] || [ ! -w "/sdcard" ]; then
     echo -e "${W}👉 A popup will appear. Please tap ${G}ALLOW${W}.${N}"
     termux-setup-storage
@@ -57,16 +62,13 @@ DL_DIR="/sdcard/Download/Unlimited"
 mkdir -p "$DL_DIR"
 
 # ==========================================
-# STEP 3: INSTALL PACKAGES (FIXED)
+# STEP 4: INSTALL PACKAGES
 # ==========================================
-echo -e "\n${Y}[3/5] 📦 Installing required tools...${N}"
+echo -e "\n${Y}[4/6] 📦 Installing required tools...${N}"
 
-echo -e "${W}Fixing Termux packages (if any)...${N}"
+echo -e "${W}Fixing Termux package locks...${N}"
 dpkg --configure -a > /dev/null 2>&1
 apt --fix-broken install -y > /dev/null 2>&1
-
-echo -e "${W}Updating package lists...${N}"
-apt update -y > /dev/null 2>&1
 
 echo -e "${W}Installing Python, FFmpeg, Aria2, Git...${N}"
 apt install -y python ffmpeg aria2 git || {
@@ -87,9 +89,9 @@ for t in yt-dlp gallery-dl aria2c ffmpeg; do
 done
 
 # ==========================================
-# STEP 4: CONFIG & SHORTCUTS SETUP
+# STEP 5: CONFIG & SHORTCUTS SETUP
 # ==========================================
-echo -e "\n${Y}[4/5] ⚙️ Setting up shortcuts & configs...${N}"
+echo -e "\n${Y}[5/6] ⚙️ Setting up shortcuts & configs...${N}"
 
 CONF="$HOME/.unlimitedrc"
 cat > "$CONF" <<EOF
@@ -180,9 +182,9 @@ EOF
 chmod +x "$OPENER"
 
 # ==========================================
-# STEP 5: SUCCESS MESSAGE & AUTO-RESTART
+# STEP 6: SUCCESS MESSAGE & AUTO-RESTART
 # ==========================================
-echo -e "\n${Y}[5/5] 🎉 SETUP COMPLETE!${N}"
+echo -e "\n${Y}[6/6] 🎉 SETUP COMPLETE!${N}"
 echo -e "${C}════════════════════════════════════════════════${N}"
 echo -e "${G}✅ Everything is ready!${N}"
 echo -e "${C}────────────────────────────────────────────────${N}"
