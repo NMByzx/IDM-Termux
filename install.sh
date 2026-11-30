@@ -1,23 +1,25 @@
 #!/bin/bash
 # ==========================================================
-# 🚀 UNLIMITED DOWNLOADER — NOOB-PROOF INSTALLER (v4)
+# 🚀 IDM-TERMUX — NOOB-PROOF INSTALLER (v6 English)
 # ==========================================================
 
-# System ko bolo ki koi sawaal na pooche (Auto-Yes)
+# Force non-interactive mode
 export DEBIAN_FRONTEND=noninteractive
 
 # Colors
-C="\e[1;36m"; G="\e[1;32m"; R="\e[1;31m"; Y="\e[1;33m"; W="\e[1;37m"; N="\e[0m"
+C="\e[1;36m"; G="\e[1;32m"; R="\e[1;31m"; Y="\e[1;33m"; W="\e[1;37m"; M="\e[1;35m"; N="\e[0m"
 
 # Check if running in Termux
 if [ -z "$PREFIX" ] || [[ "$PREFIX" != *"com.termux"* ]]; then
-    echo -e "${R}❌ Ye script sirf Termux app ke liye hai.${N}"
+    echo -e "${R}❌ This script is only for Termux.${N}"
     exit 1
 fi
 
 clear
 echo -e "${C}╔════════════════════════════════════════════════╗${N}"
-echo -e "${C}║ ${G}🚀 UNLIMITED DOWNLOADER - NOOB PROOF SETUP${C}     ║${N}"
+echo -e "${C}║ ${G}🚀 IDM-TERMUX - NOOB PROOF SETUP${C}               ║${N}"
+echo -e "${C}║ ${W}👨‍💻 Author: Ahmed${C}                                ║${N}"
+echo -e "${C}║ ${M}📢 Telegram: @nothingmodyowner${C}                   ║${N}"
 echo -e "${C}╚════════════════════════════════════════════════╝${N}"
 
 # ==========================================
@@ -35,18 +37,18 @@ fi
 # ==========================================
 echo -e "\n${Y}[2/5] 📁 Storage Permission Check...${N}"
 if [ ! -d "/sdcard" ] || [ ! -w "/sdcard" ]; then
-    echo -e "${W}👉 Screen par popup aayega, usme ${G}ALLOW${W} dabana!${N}"
+    echo -e "${W}👉 A popup will appear. Please tap ${G}ALLOW${W}.${N}"
     termux-setup-storage
     sleep 4
     TRIES=0
     while [ ! -w "/sdcard" ] && [ $TRIES -lt 3 ]; do
-        echo -e "${R}❌ Permission nahi mili. Dobara ALLOW karo...${N}"
+        echo -e "${R}❌ Permission not granted. Please ALLOW again...${N}"
         termux-setup-storage
         sleep 4
         TRIES=$((TRIES+1))
     done
     if [ ! -w "/sdcard" ]; then
-        echo -e "${R}❌ Storage permission ke bina download nahi hoga. Script stop.${N}"
+        echo -e "${R}❌ Storage permission is required. Script stopped.${N}"
         exit 1
     fi
 fi
@@ -55,28 +57,27 @@ DL_DIR="/sdcard/Download/Unlimited"
 mkdir -p "$DL_DIR"
 
 # ==========================================
-# STEP 3: INSTALL PACKAGES (FIXED)
+# STEP 3: INSTALL PACKAGES
 # ==========================================
 echo -e "\n${Y}[3/5] 📦 Installing required tools...${N}"
-echo -e "${W}Python, FFmpeg, Aria2, Git install ho rahe hain...${N}"
+echo -e "${W}Installing Python, FFmpeg, Aria2, Git...${N}"
 apt install -y python ffmpeg aria2 git > /dev/null 2>&1 || {
-    echo -e "${R}❌ Package install fail ho gaya. Internet check karo.${N}"; exit 1;
+    echo -e "${R}❌ Package installation failed. Check internet.${N}"; exit 1;
 }
 
-echo -e "${W}yt-dlp aur gallery-dl install ho rahe hain...${N}"
-# FIX: Removed 'pip install --upgrade pip' to avoid termux error
+echo -e "${W}Installing yt-dlp and gallery-dl...${N}"
 python -m pip install --upgrade yt-dlp gallery-dl -q || {
-    echo -e "${R}❌ pip install fail. Internet check karo.${N}"; exit 1;
+    echo -e "${R}❌ pip install failed. Check internet.${N}"; exit 1;
 }
 
 for t in yt-dlp gallery-dl aria2c ffmpeg; do
     if ! command -v "$t" >/dev/null; then
-        echo -e "${R}❌ Tool missing: $t. Kuch gadbad hai.${N}"; exit 1;
+        echo -e "${R}❌ Tool missing: $t.${N}"; exit 1;
     fi
 done
 
 # ==========================================
-# STEP 4: CONFIG & SHORTCUTS SETUP (FIXED)
+# STEP 4: CONFIG & SHORTCUTS SETUP
 # ==========================================
 echo -e "\n${Y}[4/5] ⚙️ Setting up shortcuts & configs...${N}"
 
@@ -90,11 +91,11 @@ EOF
 
 FUNCS="$HOME/.unlimited.functions"
 cat > "$FUNCS" <<'EOF'
-# 📌 gdl "url" -> Pinterest (FIXED: removed --jobs and --)
+# 📌 gdl "url" -> Pinterest
 gdl() {
     [ -z "$1" ] && { echo "📌 Usage: gdl \"<url>\""; return 1; }
     mkdir -p "$DL_DIR/Pinterest"
-    echo "📌 Downloading Pinterest..."
+    echo "📌 Downloading Pinterest images..."
     gallery-dl -d "$DL_DIR/Pinterest" --download-archive "$HOME/.gdl_archive.sqlite3" "$@"
 }
 
@@ -105,7 +106,7 @@ idm() {
     case "$url" in
         magnet:*|*.torrent)
             mkdir -p "$DL_DIR/Torrent"
-            echo "🧲 Torrent Downloading..."
+            echo "🧲 Downloading Torrent..."
             aria2c $ARIA_OPTS -d "$DL_DIR/Torrent" -- "$url" ;;
         *pinterest.*|*pin.it*|*pin.in*)
             gdl "$url" ;;
@@ -126,7 +127,7 @@ idm() {
 vid() {
     [ -z "$1" ] && { echo "🎬 Usage: vid \"<url>\""; return 1; }
     mkdir -p "$DL_DIR/Video"
-    echo "🎬 Video Downloading..."
+    echo "🎬 Downloading Video (Max Quality)..."
     yt-dlp $YT_OPTS $YT_DL -f "bv*+ba/b" --merge-output-format mp4 -o "$DL_DIR/Video/%(title).100s [%(id)s].%(ext)s" -- "$1"
 }
 
@@ -134,7 +135,7 @@ vid() {
 mp3() {
     [ -z "$1" ] && { echo "🎵 Usage: mp3 \"<url>\""; return 1; }
     mkdir -p "$DL_DIR/Audio"
-    echo "🎵 Audio Downloading..."
+    echo "🎵 Downloading Audio (MP3)..."
     yt-dlp $YT_OPTS $YT_DL -x --audio-format mp3 --audio-quality 0 -o "$DL_DIR/Audio/%(title).100s [%(id)s].%(ext)s" -- "$1"
 }
 
@@ -142,7 +143,7 @@ tdl() { [ -z "$1" ] && return 1; mkdir -p "$DL_DIR/Torrent"; aria2c $ARIA_OPTS -
 ddl() { [ -z "$1" ] && return 1; mkdir -p "$DL_DIR/Misc"; aria2c $ARIA_OPTS -d "$DL_DIR/Misc" -- "$1"; }
 udl() { idm "$1"; }
 udopen() { cd "$DL_DIR" && ls -lt | head -30; }
-udupgrade() { python -m pip install --upgrade -q yt-dlp gallery-dl && echo "✅ Updated."; }
+udupgrade() { python -m pip install --upgrade -q yt-dlp gallery-dl && echo "✅ Updated successfully."; }
 EOF
 
 BASHRC="$HOME/.bashrc"
@@ -173,20 +174,22 @@ chmod +x "$OPENER"
 # ==========================================
 echo -e "\n${Y}[5/5] 🎉 SETUP COMPLETE!${N}"
 echo -e "${C}════════════════════════════════════════════════${N}"
-echo -e "${G}✅ Sab kuch ready hai!${N}"
+echo -e "${G}✅ Everything is ready!${N}"
 echo -e "${C}────────────────────────────────────────────────${N}"
-echo -e "${W}Commands:${N}"
-echo -e "  ${Y}idm \"url\"${N}  → Kisi bhi link ke liye"
+echo -e "${W}Available Commands:${N}"
+echo -e "  ${Y}idm \"url\"${N}  → Universal downloader (Any link)"
 echo -e "  ${Y}gdl \"url\"${N}  → Pinterest images"
 echo -e "  ${Y}vid \"url\"${N}  → Video (Max Quality)"
 echo -e "  ${Y}mp3 \"url\"${N}  → Audio MP3"
 echo -e "  ${Y}tdl \"url\"${N}  → Torrent / Magnet"
 echo -e "  ${Y}ddl \"url\"${N}  → Direct File"
-echo -e "  ${Y}udopen${N}     → Downloads folder check karo"
+echo -e "  ${Y}udopen${N}     → Open Downloads folder"
 echo -e "${C}────────────────────────────────────────────────${N}"
-echo -e "${M}📲 Share Feature:${N} Kisi bhi app se link share karo → Termux → Auto download!"
+echo -e "${M}📲 Share Feature:${N} Share a link from any app to Termux for auto-download!"
+echo -e "${C}════════════════════════════════════════════════${N}"
+echo -e "${G}❤️  Script by Ahmed | TG: @nothingmodyowner${N}"
+echo -e "${C}════════════════════════════════════════════════${N}"
 
-# Agar command line se link pass kiya hai to seedha download karo
 if [ -n "$1" ]; then
     source "$CONF"
     source "$FUNCS"
@@ -194,7 +197,6 @@ if [ -n "$1" ]; then
     echo ""
     read -p "Press Enter to exit..."
 else
-    # 👇 NOOB-PROOF FEATURE: Auto Restart Terminal 👇
     echo -e "\n${G}🔄 Auto-restarting terminal in 2 seconds...${N}"
     sleep 2
     exec bash
